@@ -11,6 +11,7 @@ import android.graphics.pdf.PdfDocument
 import android.net.Uri
 import android.os.Environment
 import androidx.core.content.FileProvider
+import com.example.keepnotes.R
 import com.example.keepnotes.model.Note
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -25,8 +26,9 @@ object NoteExporter {
 
     private val hexColorRegex = Regex("^#[0-9A-Fa-f]{6}$")
 
-    private fun formatDate(timestamp: Long): String {
-        val fmt = SimpleDateFormat("dd MMMM yyyy, HH:mm", Locale.forLanguageTag("tr"))
+    private fun formatDate(context: Context, timestamp: Long): String {
+        val tag = if (LocaleManager.getLanguage(context) == LocaleManager.LANG_EN) "en" else "tr"
+        val fmt = SimpleDateFormat("dd MMMM yyyy, HH:mm", Locale.forLanguageTag(tag))
         return fmt.format(Date(timestamp))
     }
 
@@ -35,8 +37,8 @@ object NoteExporter {
         return String.format(Locale.US, "%02d:%02d", totalSecs / 60L, totalSecs % 60L)
     }
 
-    private fun safeName(note: Note): String {
-        val title = note.title.ifBlank { "not" }
+    private fun safeName(context: Context, note: Note): String {
+        val title = NoteTitleHelper.resolveDisplayTitle(context, note)
         return sanitizeFileStem(title)
     }
 
@@ -92,7 +94,7 @@ object NoteExporter {
             .trim()
     }
 
-    internal fun buildPlainBody(note: Note): String = buildString {
+    internal fun buildPlainBody(context: Context, note: Note): String = buildString {
         if (note.isChecklist) {
             note.checklistItems.forEach { item ->
                 val mark = if (item.isChecked) "[✓]" else "[ ]"
@@ -106,7 +108,7 @@ object NoteExporter {
                 appendLine()
                 appendLine()
             }
-            appendLine("Ses Kayıtları:")
+            appendLine("${context.getString(R.string.export_audio_section)}:")
             note.audioRecords.forEachIndexed { idx, audio ->
                 val name = audio.fileName.ifBlank { "ses_${idx + 1}.m4a" }
                 appendLine("• $name (${formatDuration(audio.durationMs)})")
@@ -114,7 +116,7 @@ object NoteExporter {
         }
     }.trimEnd()
 
-    private fun buildHtmlBody(note: Note): String = buildString {
+    private fun buildHtmlBody(context: Context, note: Note): String = buildString {
         if (note.isChecklist) {
             append("<ul style=\"list-style:none;padding-left:0;\">")
             note.checklistItems.forEach { item ->
@@ -132,7 +134,7 @@ object NoteExporter {
         }
         if (note.audioRecords.isNotEmpty()) {
             append("<div style=\"margin-top:20px;padding-top:12px;border-top:1px solid #ddd;\">")
-            append("<strong>Ses Kayıtları</strong><ul>")
+            append("<strong>${htmlEscape(context.getString(R.string.export_audio_section))}</strong><ul>")
             note.audioRecords.forEachIndexed { idx, audio ->
                 val name = htmlEscape(audio.fileName.ifBlank { "ses_${idx + 1}.m4a" })
                 append("<li>$name (${formatDuration(audio.durationMs)})</li>")
@@ -143,14 +145,18 @@ object NoteExporter {
 
     // ── HTML ──────────────────────────────────────────────
     fun exportHtml(context: Context, note: Note): Uri {
-        val date = formatDate(note.updatedAt)
+        val date = formatDate(context, note.updatedAt)
         val bgColor = safeColorHex(note.color)
-        val safeTitle = htmlEscape(note.title.ifBlank { "Başlıksız Not" })
-        val tabTitle = htmlEscape(note.title.ifBlank { "Not" })
-        val bodyHtml = buildHtmlBody(note)
+        val displayTitle = NoteTitleHelper.resolveDisplayTitle(context, note)
+        val safeTitle = htmlEscape(displayTitle)
+        val tabTitle = htmlEscape(displayTitle)
+        val bodyHtml = buildHtmlBody(context, note)
+        val langTag = if (LocaleManager.getLanguage(context) == LocaleManager.LANG_EN) "en" else "tr"
+        val pinnedLabel = htmlEscape(context.getString(R.string.pinned_label))
+        val createdBy = htmlEscape(context.getString(R.string.export_created_by))
 
         val html = """<!DOCTYPE html>
-<html lang="tr">
+<html lang="$langTag">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -161,40 +167,41 @@ object NoteExporter {
   h1 { font-size: 28px; margin: 0 0 8px; color: #1a1a1a; }
   .meta { font-size: 13px; color: #888; margin-bottom: 32px; }
   .content { font-size: 16px; line-height: 1.8; color: #333; }
-  .content img { max-width: 100%; border-radius: 8px; margin: 12px 0; }
+  .content img { max-width: 100%; height: auto; border-radius: 8px; margin: 12px 0; }
   footer { text-align: center; margin-top: 32px; font-size: 12px; color: #aaa; }
 </style>
 </head>
 <body>
 <div class="card">
   <h1>$safeTitle</h1>
-  <div class="meta">📅 $date${if (note.isPinned) " &nbsp;·&nbsp; 📌 Sabitlenmiş" else ""}</div>
+  <div class="meta">📅 $date${if (note.isPinned) " &nbsp;·&nbsp; 📌 $pinnedLabel" else ""}</div>
   <div class="content">$bodyHtml</div>
 </div>
-<footer>KeepNotes ile oluşturuldu</footer>
+<footer>$createdBy</footer>
 </body>
 </html>"""
 
-        return writeFile(context, "${safeName(note)}.html", html.toByteArray(Charsets.UTF_8))
+        return writeFile(context, "${safeName(context, note)}.html", html.toByteArray(Charsets.UTF_8))
     }
 
     // ── TXT ───────────────────────────────────────────────
     fun exportTxt(context: Context, note: Note): Uri {
-        val date = formatDate(note.updatedAt)
-        val plain = buildPlainBody(note)
+        val date = formatDate(context, note.updatedAt)
+        val displayTitle = NoteTitleHelper.resolveDisplayTitle(context, note)
+        val plain = buildPlainBody(context, note)
         val txt = buildString {
-            appendLine(note.title.ifBlank { "Başlıksız Not" })
+            appendLine(displayTitle)
             appendLine("─".repeat(40))
-            appendLine("Tarih: $date")
-            if (note.isPinned) appendLine("📌 Sabitlenmiş")
+            appendLine(context.getString(R.string.export_date_label, date))
+            if (note.isPinned) appendLine("📌 ${context.getString(R.string.pinned_label)}")
             appendLine()
             append(plain)
             appendLine()
             appendLine()
             appendLine("─".repeat(40))
-            appendLine("KeepNotes ile oluşturuldu")
+            appendLine(context.getString(R.string.export_created_by))
         }
-        return writeFile(context, "${safeName(note)}.txt", txt.toByteArray(Charsets.UTF_8))
+        return writeFile(context, "${safeName(context, note)}.txt", txt.toByteArray(Charsets.UTF_8))
     }
 
     // ── PDF (çok sayfalı) ─────────────────────────────────
@@ -245,7 +252,7 @@ object NoteExporter {
         }
 
         fun finishWithFooter(p: PdfDocument.Page) {
-            p.canvas.drawText("KeepNotes ile oluşturuldu  ·  $pageNumber", margin, 820f, footerPaint)
+            p.canvas.drawText("${context.getString(R.string.export_created_by)}  ·  $pageNumber", margin, 820f, footerPaint)
             document.finishPage(p)
         }
 
@@ -254,7 +261,8 @@ object NoteExporter {
         var y = margin + 20f
 
         // Title (wrapped)
-        val titleLines = wrapText(note.title.ifBlank { "Başlıksız Not" }, titlePaint, maxWidth)
+        val displayTitle = NoteTitleHelper.resolveDisplayTitle(context, note)
+        val titleLines = wrapText(displayTitle, titlePaint, maxWidth)
         for (line in titleLines) {
             if (line.isEmpty()) continue
             if (y > bottomLimit) {
@@ -269,7 +277,7 @@ object NoteExporter {
         }
 
         // Date
-        val date = formatDate(note.updatedAt)
+        val date = formatDate(context, note.updatedAt)
         canvas.drawText("📅 $date", margin, y, metaPaint)
         y += 20f
 
@@ -278,7 +286,7 @@ object NoteExporter {
         y += 22f
 
         // Body (multi-page)
-        val lines = wrapText(buildPlainBody(note), bodyPaint, maxWidth)
+        val lines = wrapText(buildPlainBody(context, note), bodyPaint, maxWidth)
         for (line in lines) {
             if (y > bottomLimit) {
                 finishWithFooter(page)
@@ -296,7 +304,7 @@ object NoteExporter {
         val bytes = ByteArrayOutputStream().also { document.writeTo(it) }.toByteArray()
         document.close()
 
-        return writeFile(context, "${safeName(note)}.pdf", bytes)
+        return writeFile(context, "${safeName(context, note)}.pdf", bytes)
     }
 
     private fun breakLongWord(word: String, paint: Paint, maxWidth: Float): List<String> {
@@ -345,13 +353,14 @@ object NoteExporter {
 
     // ── DOCX ──────────────────────────────────────────────
     fun exportDocx(context: Context, note: Note): Uri {
-        val date = formatDate(note.updatedAt)
-        val plain = buildPlainBody(note)
+        val date = formatDate(context, note.updatedAt)
+        val displayTitle = NoteTitleHelper.resolveDisplayTitle(context, note)
+        val plain = buildPlainBody(context, note)
 
-        val contentXml = buildDocxContent(note.title.ifBlank { "Başlıksız Not" }, date, plain)
+        val contentXml = buildDocxContent(displayTitle, date, plain)
         val bytes = buildDocxZip(contentXml)
 
-        return writeFile(context, "${safeName(note)}.docx", bytes)
+        return writeFile(context, "${safeName(context, note)}.docx", bytes)
     }
 
     private fun buildDocxContent(title: String, date: String, content: String): String {
@@ -429,9 +438,9 @@ object NoteExporter {
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         try {
-            context.startActivity(Intent.createChooser(intent, "Paylaş"))
+            context.startActivity(Intent.createChooser(intent, context.getString(R.string.share_chooser_title)))
         } catch (_: ActivityNotFoundException) {
-            Toast.makeText(context, "Paylaşım uygulaması bulunamadı.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.share_no_app), Toast.LENGTH_SHORT).show()
         }
     }
 

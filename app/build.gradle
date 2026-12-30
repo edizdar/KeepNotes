@@ -20,8 +20,8 @@ android {
         minSdk 26
         multiDexEnabled true
         targetSdk 36
-        versionCode 14
-        versionName "2.7.2"
+        versionCode 15
+        versionName "2.7.3"
     }
 
     if (hasKeystoreProperties) {

@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v2.7.3] — 2026-12-31
+
+### Yeni Özellikler / New Features
+- **TR:** Not içindeki fotoğraf ve çizimlere dokunarak boyutlandırma (`%15–%100` kaydırıcı ve `%25`/`%50`/`%75`/`%100` hızlı seçim), hizalama (`Sol`/`Orta`/`Sağ`) ve kaldırma özelliği eklendi (`KeepNotesImg` JS köprüsü).
+- **EN:** Added tap-to-resize (`15%–100%` slider and `25%`/`50%`/`75%`/`100%` presets), alignment (`Left`/`Center`/`Right`), and removal for embedded photos and drawings (`KeepNotesImg` JS bridge).
+
+### Hata Düzeltmeleri / Bug Fixes
+- **TR:** Başlıksız notların ana ekranda boş kart olarak görünmesi giderildi; başlık boşsa ilk cümleden en fazla 60 karakter gösterilir (`NoteTitleHelper`), kullanıcı başlığı girildiyse asla değiştirilmez.
+- **EN:** Fixed untitled notes appearing as blank cards; when no title is entered, up to 60 characters of the first sentence are shown (`NoteTitleHelper`) without ever modifying explicit user titles.
+- **TR:** Eklenen fotoğraflarda `ExifInterface` ile `90°`/`180°`/`270°` yön düzeltmesi eklendi; çizim eklendikten sonra geçici `draw_*.png` dosyaları temizleniyor.
+- **EN:** Added `ExifInterface` orientation rotation (`90°`/`180°`/`270°`) for inserted photos and cleaned up temporary `draw_*.png` files after embedding.
+- **TR:** `RichEditor`'ün bıraktığı `<br>`/`<div><br></div>` kaynaklı hayalet boş not kayıtları engellendi (yalnızca görsel içeren notlar korunur); `onPause()` sırasında bekleyen otomatik kayıt tamamlanır.
+- **EN:** Prevented ghost empty notes from leftover `<br>`/`<div><br></div>` HTML while preserving image-only notes; flushed pending auto-save in `onPause()`.
+- **TR:** Ana ekran araması ham HTML/Base64 yerine düz metinde yapılır; `A–Z` sıralaması görünen başlığı kullanır.
+- **EN:** Updated note search to match plain text instead of raw HTML/Base64 and updated `A–Z` sorting to use the resolved display title.
+- **TR:** `NoteExporter` (HTML/TXT/PDF/DOCX) ve `ReminderScheduler` içindeki sabit Türkçe metinler ve tarih dili TR/EN uyumlu hale getirildi; başlıksız notlarda görünen başlık kullanılır.
+- **EN:** Localized hardcoded Turkish strings and date formatting in `NoteExporter` (HTML/TXT/PDF/DOCX) and `ReminderScheduler` for TR/EN parity, using the resolved display title for untitled notes.
+
+### İyileştirmeler / Improvements
+- **TR:** `values/strings.xml` ve `values-tr/strings.xml` 260/260 tam anahtar eşleşmesine ulaştı; HTML dışa aktarmada `.content img` CSS'ine `height: auto;` eklendi; `.kotlin/` `.gitignore` içine alındı.
+- **EN:** Reached 260/260 TR/EN string key parity; added `height: auto;` to `.content img` in HTML exports; added `.kotlin/` to `.gitignore`.
+
 ## [v2.7.2] — 2026-12-31
 
 ### Yeni Özellikler / New Features

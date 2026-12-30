@@ -48,6 +48,7 @@ import com.example.keepnotes.utils.LockManager
 import com.example.keepnotes.utils.NoteColors
 import com.example.keepnotes.utils.NoteExporter
 import com.example.keepnotes.utils.NoteMenuHelper
+import com.example.keepnotes.utils.NoteTitleHelper
 import com.example.keepnotes.utils.ReminderScheduler
 import com.example.keepnotes.utils.ThemeManager
 import com.example.keepnotes.utils.UpdateManager
@@ -216,11 +217,7 @@ class MainActivity : AppCompatActivity() {
                 @Suppress("DEPRECATION")
                 result.data?.getParcelableExtra(NoteEditorActivity.RESULT_NOTE)
             } ?: return@registerForActivityResult
-            val isEmpty = note.title.isBlank() &&
-                note.content.isBlank() &&
-                note.checklistItems.all { it.text.isBlank() } &&
-                note.audioRecords.isEmpty()
-            if (isEmpty) return@registerForActivityResult
+            if (NoteTitleHelper.isNoteEffectivelyEmpty(note)) return@registerForActivityResult
             saveNote(note)
 
             val changed = result.data?.getBooleanExtra(NoteEditorActivity.RESULT_CHANGED, true) ?: true
@@ -746,13 +743,16 @@ class MainActivity : AppCompatActivity() {
         var filtered = if (query.isBlank()) sectionNotes
         else sectionNotes.filter {
             it.title.contains(query, true) ||
-                it.content.contains(query, true) ||
+                NoteTitleHelper.plainTextFromHtml(it.content).contains(query, true) ||
                 it.checklistItems.any { item -> item.text.contains(query, true) }
         }
         filtered = when (sortOrder) {
             SortOrder.NEWEST -> filtered.sortedWith(compareByDescending<Note> { it.isPinned }.thenByDescending { it.updatedAt })
             SortOrder.OLDEST -> filtered.sortedWith(compareByDescending<Note> { it.isPinned }.thenBy { it.updatedAt })
-            SortOrder.TITLE_AZ -> filtered.sortedWith(compareByDescending<Note> { it.isPinned }.thenBy { it.title.lowercase() })
+            SortOrder.TITLE_AZ -> filtered.sortedWith(
+                compareByDescending<Note> { it.isPinned }
+                    .thenBy { NoteTitleHelper.resolveDisplayTitle(this, it).lowercase(java.util.Locale.getDefault()) }
+            )
             SortOrder.COLOR -> filtered.sortedWith(compareByDescending<Note> { it.isPinned }.thenBy { it.color })
         }
 

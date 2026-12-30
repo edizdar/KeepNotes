@@ -8,7 +8,9 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
+import android.graphics.Matrix
 import android.graphics.Paint
+import android.media.ExifInterface
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -24,7 +26,10 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
+import android.webkit.JavascriptInterface
+import android.widget.Button
 import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
@@ -53,10 +58,12 @@ import com.example.keepnotes.utils.LockManager
 import com.example.keepnotes.utils.NoteColors
 import com.example.keepnotes.utils.NoteExporter
 import com.example.keepnotes.utils.NoteMenuHelper
+import com.example.keepnotes.utils.NoteTitleHelper
 import com.example.keepnotes.utils.ReminderScheduler
 import com.example.keepnotes.utils.ThemeManager
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import kotlinx.coroutines.launch
+import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.text.SimpleDateFormat
@@ -103,7 +110,10 @@ class NoteEditorActivity : AppCompatActivity() {
             if (!path.isNullOrBlank()) {
                 val file = File(path)
                 if (file.exists()) {
-                    insertImageFromUri(Uri.fromFile(file))
+                    val inserted = insertImageFromUri(Uri.fromFile(file))
+                    if (inserted) {
+                        try { file.delete() } catch (_: Exception) {}
+                    }
                 }
             }
         }
@@ -223,6 +233,21 @@ class NoteEditorActivity : AppCompatActivity() {
         }
     }
 
+    private inner class EditorImageBridge {
+        @JavascriptInterface
+        fun onImageClicked(currentWidthPercent: Int, currentAlign: String) {
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                val safePct = currentWidthPercent.coerceIn(15, 100)
+                val safeAlign = when (currentAlign) {
+                    "center", "right" -> currentAlign
+                    else -> "left"
+                }
+                showImageResizeDialog(safePct, safeAlign)
+            }
+        }
+    }
+
     private fun setupEditor() {
         val isDark = ThemeManager.isDarkTheme(this)
         binding.editor.apply {
@@ -234,6 +259,12 @@ class NoteEditorActivity : AppCompatActivity() {
             setPlaceholder(getString(R.string.note_hint))
             setPadding(12, 12, 12, 12)
             setInputEnabled(true)
+            addJavascriptInterface(EditorImageBridge(), "KeepNotesImg")
+            setOnInitialLoadListener { isReady ->
+                if (isReady) {
+                    injectImageResizeSupport()
+                }
+            }
             // Her değişiklikte anlık kayıt tetikle
             setOnTextChangeListener {
                 scheduleSave()
@@ -290,15 +321,252 @@ class NoteEditorActivity : AppCompatActivity() {
             current.reminderRepeat != originalNote.reminderRepeat
     }
 
+    private fun injectImageResizeSupport() {
+        val js = """
+            (function() {
+                if (!document.getElementById('kn-img-style')) {
+                    var style = document.createElement('style');
+                    style.id = 'kn-img-style';
+                    style.innerHTML = '#editor img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 8px 0; cursor: pointer; } ' +
+                        '#editor img.kn-img-selected { outline: 3px solid #FBBC04; outline-offset: 2px; }';
+                    document.head.appendChild(style);
+                }
+                if (!window.__knImgBound) {
+                    window.__knImgBound = true;
+                    document.addEventListener('click', function(e) {
+                        var t = e.target;
+                        if (t && t.tagName === 'IMG') {
+                            var imgs = document.querySelectorAll('#editor img.kn-img-selected');
+                            for (var i = 0; i < imgs.length; i++) imgs[i].classList.remove('kn-img-selected');
+                            t.classList.add('kn-img-selected');
+                            window.__knSelectedImg = t;
+                            var pct = 100;
+                            var w = t.style.width || '';
+                            if (w.indexOf('%') !== -1) {
+                                var parsed = parseInt(w, 10);
+                                if (!isNaN(parsed) && parsed >= 15 && parsed <= 100) pct = parsed;
+                            }
+                            var align = 'left';
+                            if (t.style.marginLeft === 'auto' && t.style.marginRight === 'auto') align = 'center';
+                            else if (t.style.marginLeft === 'auto') align = 'right';
+                            if (window.KeepNotesImg && window.KeepNotesImg.onImageClicked) {
+                                window.KeepNotesImg.onImageClicked(pct, align);
+                            }
+                        } else {
+                            var prev = document.querySelectorAll('#editor img.kn-img-selected');
+                            for (var j = 0; j < prev.length; j++) prev[j].classList.remove('kn-img-selected');
+                            window.__knSelectedImg = null;
+                        }
+                    }, true);
+                }
+            })();
+        """.trimIndent()
+        binding.editor.evaluateJavascript(js, null)
+    }
+
+    private fun normalizeInsertedImages() {
+        val js = """
+            (function() {
+                var imgs = document.querySelectorAll('#editor img');
+                var changed = false;
+                for (var i = 0; i < imgs.length; i++) {
+                    var img = imgs[i];
+                    if (!img.style.width) {
+                        img.style.width = '100%';
+                        img.style.maxWidth = '100%';
+                        img.style.height = 'auto';
+                        img.style.display = 'block';
+                        img.style.borderRadius = '8px';
+                        img.style.margin = '8px 0';
+                        changed = true;
+                    }
+                }
+                if (changed && window.RE && window.RE.callback) {
+                    window.RE.callback();
+                }
+            })();
+        """.trimIndent()
+        injectImageResizeSupport()
+        binding.editor.evaluateJavascript(js, null)
+    }
+
+    private fun applySelectedImageStyle(widthPercent: Int, align: String) {
+        val marginLeft: String
+        val marginRight: String
+        when (align) {
+            "center" -> { marginLeft = "auto"; marginRight = "auto" }
+            "right" -> { marginLeft = "auto"; marginRight = "0" }
+            else -> { marginLeft = "0"; marginRight = "auto" }
+        }
+        val js = """
+            (function() {
+                var img = window.__knSelectedImg;
+                if (img) {
+                    img.classList.remove('kn-img-selected');
+                    img.style.width = '${widthPercent}%';
+                    img.style.maxWidth = '100%';
+                    img.style.height = 'auto';
+                    img.style.display = 'block';
+                    img.style.borderRadius = '8px';
+                    img.style.marginTop = '8px';
+                    img.style.marginBottom = '8px';
+                    img.style.marginLeft = '$marginLeft';
+                    img.style.marginRight = '$marginRight';
+                    window.__knSelectedImg = null;
+                    if (window.RE && window.RE.callback) window.RE.callback();
+                }
+            })();
+        """.trimIndent()
+        binding.editor.evaluateJavascript(js, null)
+        scheduleSave()
+    }
+
+    private fun removeSelectedImage() {
+        val js = """
+            (function() {
+                var img = window.__knSelectedImg;
+                if (img && img.parentNode) {
+                    img.parentNode.removeChild(img);
+                    window.__knSelectedImg = null;
+                    if (window.RE && window.RE.callback) window.RE.callback();
+                }
+            })();
+        """.trimIndent()
+        binding.editor.evaluateJavascript(js, null)
+        scheduleSave()
+    }
+
+    private fun clearSelectedImageHighlight() {
+        val js = """
+            (function() {
+                var imgs = document.querySelectorAll('#editor img.kn-img-selected');
+                for (var i = 0; i < imgs.length; i++) imgs[i].classList.remove('kn-img-selected');
+                window.__knSelectedImg = null;
+            })();
+        """.trimIndent()
+        binding.editor.evaluateJavascript(js, null)
+    }
+
+    private fun showImageResizeDialog(initialPercent: Int, initialAlign: String) {
+        val density = resources.displayMetrics.density
+        val padH = (20 * density).toInt()
+        val padV = (12 * density).toInt()
+        var currentPercent = initialPercent.coerceIn(15, 100)
+        var selectedAlign = initialAlign
+
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(padH, padV, padH, padV / 2)
+        }
+
+        val tvSize = TextView(this).apply {
+            text = getString(R.string.image_size_label, currentPercent)
+            textSize = 15f
+            setPadding(0, 0, 0, (8 * density).toInt())
+        }
+        container.addView(tvSize)
+
+        val seekBar = SeekBar(this).apply {
+            max = 85
+            progress = (currentPercent - 15).coerceIn(0, 85)
+        }
+        container.addView(seekBar)
+
+        val presetRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, (8 * density).toInt(), 0, (12 * density).toInt())
+        }
+        val presets = listOf(25, 50, 75, 100)
+        presets.forEach { pct ->
+            val btn = Button(this).apply {
+                text = "$pct%"
+                textSize = 12f
+                minWidth = 0
+                minimumWidth = 0
+                setPadding(4, 4, 4, 4)
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    marginEnd = if (pct != 100) (4 * density).toInt() else 0
+                }
+                setOnClickListener {
+                    currentPercent = pct
+                    seekBar.progress = (pct - 15).coerceIn(0, 85)
+                    tvSize.text = getString(R.string.image_size_label, currentPercent)
+                }
+            }
+            presetRow.addView(btn)
+        }
+        container.addView(presetRow)
+
+        seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
+                currentPercent = (progress + 15).coerceIn(15, 100)
+                tvSize.text = getString(R.string.image_size_label, currentPercent)
+            }
+            override fun onStartTrackingTouch(sb: SeekBar?) {}
+            override fun onStopTrackingTouch(sb: SeekBar?) {}
+        })
+
+        val alignRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+        }
+        val alignOptions = listOf(
+            "left" to getString(R.string.image_align_left),
+            "center" to getString(R.string.image_align_center),
+            "right" to getString(R.string.image_align_right)
+        )
+        val alignButtons = mutableMapOf<String, Button>()
+        fun refreshAlignButtons() {
+            val activeColor = androidx.core.content.ContextCompat.getColor(this, R.color.fab_color)
+            val inactiveColor = androidx.core.content.ContextCompat.getColor(this, R.color.divider_color)
+            alignButtons.forEach { (key, btn) ->
+                btn.alpha = if (key == selectedAlign) 1f else 0.65f
+                btn.setBackgroundColor(if (key == selectedAlign) activeColor else inactiveColor)
+            }
+        }
+        alignOptions.forEachIndexed { idx, (key, label) ->
+            val btn = Button(this).apply {
+                text = label
+                textSize = 12f
+                minWidth = 0
+                minimumWidth = 0
+                setTextColor(Color.parseColor("#212121"))
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    marginEnd = if (idx < alignOptions.lastIndex) (6 * density).toInt() else 0
+                }
+                setOnClickListener {
+                    selectedAlign = key
+                    refreshAlignButtons()
+                }
+            }
+            alignButtons[key] = btn
+            alignRow.addView(btn)
+        }
+        refreshAlignButtons()
+        container.addView(alignRow)
+
+        AlertDialog.Builder(this)
+            .setTitle(R.string.image_resize_title)
+            .setView(container)
+            .setPositiveButton(R.string.ok) { _, _ ->
+                applySelectedImageStyle(currentPercent, selectedAlign)
+            }
+            .setNeutralButton(R.string.image_delete) { _, _ ->
+                removeSelectedImage()
+            }
+            .setNegativeButton(R.string.cancel) { _, _ ->
+                clearSelectedImageHighlight()
+            }
+            .setOnDismissListener {
+                clearSelectedImageHighlight()
+            }
+            .show()
+    }
+
     // Sonucu MainActivity'e hazırla (Activity kapanmadan)
     private fun saveToResult() {
         if (!hasChanges || !hasActualChanges()) return
         val note = buildCurrentNote()
-        val isEmpty = note.title.isBlank() &&
-            note.content.isBlank() &&
-            note.checklistItems.all { it.text.isBlank() } &&
-            note.audioRecords.isEmpty()
-        if (isEmpty) return
+        if (NoteTitleHelper.isNoteEffectivelyEmpty(note)) return
         val resultIntent = Intent().apply {
             putExtra(RESULT_NOTE, note)
             putExtra(RESULT_CHANGED, true)
@@ -328,33 +596,62 @@ class NoteEditorActivity : AppCompatActivity() {
             })
     }
 
-    private fun insertImageFromUri(uri: Uri) {
-        try {
-            val bitmap = contentResolver.openInputStream(uri)?.use { stream ->
-                BitmapFactory.decodeStream(stream)
-            } ?: run {
-                Toast.makeText(this, R.string.image_error, Toast.LENGTH_SHORT).show()
-                return
+    private fun insertImageFromUri(uri: Uri): Boolean {
+        return try {
+            val imageBytes = contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                ?: run {
+                    Toast.makeText(this, R.string.image_error, Toast.LENGTH_SHORT).show()
+                    return false
+                }
+            val rawBitmap = BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.size)
+                ?: run {
+                    Toast.makeText(this, R.string.image_error, Toast.LENGTH_SHORT).show()
+                    return false
+                }
+
+            val rotationDegrees = try {
+                val exif = ExifInterface(ByteArrayInputStream(imageBytes))
+                when (exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)) {
+                    ExifInterface.ORIENTATION_ROTATE_90 -> 90f
+                    ExifInterface.ORIENTATION_ROTATE_180 -> 180f
+                    ExifInterface.ORIENTATION_ROTATE_270 -> 270f
+                    else -> 0f
+                }
+            } catch (_: Exception) {
+                0f
             }
+
+            val oriented = if (rotationDegrees != 0f) {
+                val matrix = Matrix().apply { postRotate(rotationDegrees) }
+                Bitmap.createBitmap(rawBitmap, 0, 0, rawBitmap.width, rawBitmap.height, matrix, true)
+            } else rawBitmap
+
             val maxWidth = 800
-            val scaled = if (bitmap.width > maxWidth) {
-                val ratio = maxWidth.toFloat() / bitmap.width.toFloat()
+            val scaled = if (oriented.width > maxWidth) {
+                val ratio = maxWidth.toFloat() / oriented.width.toFloat()
                 Bitmap.createScaledBitmap(
-                    bitmap,
+                    oriented,
                     maxWidth,
-                    (bitmap.height * ratio).toInt().coerceAtLeast(1),
+                    (oriented.height * ratio).toInt().coerceAtLeast(1),
                     true
                 )
-            } else bitmap
+            } else oriented
+
             val out = ByteArrayOutputStream()
             scaled.compress(Bitmap.CompressFormat.JPEG, 75, out)
             val dataUri = "data:image/jpeg;base64," + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
-            if (scaled !== bitmap) scaled.recycle()
-            bitmap.recycle()
+            if (scaled !== oriented) scaled.recycle()
+            if (oriented !== rawBitmap) oriented.recycle()
+            rawBitmap.recycle()
+
             binding.editor.insertImage(dataUri, "image")
+            binding.editor.postDelayed({ normalizeInsertedImages() }, 150)
+            Toast.makeText(this, R.string.image_resize_hint, Toast.LENGTH_SHORT).show()
             scheduleSave()
+            true
         } catch (_: Exception) {
             Toast.makeText(this, R.string.image_error, Toast.LENGTH_SHORT).show()
+            false
         }
     }
 
@@ -520,6 +817,7 @@ class NoteEditorActivity : AppCompatActivity() {
             if (currentNote.content.isNotEmpty()) {
                 binding.editor.html = currentNote.content
             }
+            binding.editor.postDelayed({ injectImageResizeSupport() }, 200)
         }
         updateChecklistToggleUI()
         updateAudioListVisibility()
@@ -659,18 +957,27 @@ class NoteEditorActivity : AppCompatActivity() {
         }.show()
     }
 
-    private fun buildCurrentNote(): Note = currentNote.copy(
-        title = binding.etTitle.text.toString().trim(),
-        content = if (isChecklist) "" else (binding.editor.html ?: ""),
-        color = currentColor,
-        isChecklist = isChecklist,
-        checklistItems = if (isChecklist) checklistItems.toList() else emptyList(),
-        audioRecords = audioRecords.toList(),
-        labels = labels.toList(),
-        reminderAt = reminderAt,
-        reminderRepeat = reminderRepeat,
-        updatedAt = System.currentTimeMillis()
-    )
+    private fun buildCurrentNote(): Note {
+        val cleanedContent = if (isChecklist) {
+            ""
+        } else {
+            (binding.editor.html ?: "")
+                .replace(" class=\"kn-img-selected\"", "")
+                .replace("kn-img-selected", "")
+        }
+        return currentNote.copy(
+            title = binding.etTitle.text.toString().trim(),
+            content = cleanedContent,
+            color = currentColor,
+            isChecklist = isChecklist,
+            checklistItems = if (isChecklist) checklistItems.toList() else emptyList(),
+            audioRecords = audioRecords.toList(),
+            labels = labels.toList(),
+            reminderAt = reminderAt,
+            reminderRepeat = reminderRepeat,
+            updatedAt = System.currentTimeMillis()
+        )
+    }
 
     private fun saveAndExit() {
         autoSaveHandler.removeCallbacks(autoSaveRunnable)
@@ -678,9 +985,10 @@ class NoteEditorActivity : AppCompatActivity() {
     }
 
     private fun doSaveAndExit() {
-        if (hasActualChanges()) {
+        val note = buildCurrentNote()
+        if (hasActualChanges() && !NoteTitleHelper.isNoteEffectivelyEmpty(note)) {
             val resultIntent = Intent().apply {
-                putExtra(RESULT_NOTE, buildCurrentNote())
+                putExtra(RESULT_NOTE, note)
                 putExtra(RESULT_CHANGED, true)
             }
             setResult(RESULT_OK, resultIntent)
@@ -1137,6 +1445,8 @@ class NoteEditorActivity : AppCompatActivity() {
 
     override fun onPause() {
         super.onPause()
+        autoSaveHandler.removeCallbacks(autoSaveRunnable)
+        saveToResult()
         val prevPos = activeAudioId?.let { id -> audioRecords.indexOfFirst { it.id == id } } ?: -1
         stopAudioPlayback()
         if (prevPos != -1) {

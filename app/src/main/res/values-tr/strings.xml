@@ -268,4 +268,20 @@
     <string name="biometric_subtitle">Kimliğinizi doğrulayın</string>
     <string name="biometric_use_pin">PIN Kullan</string>
     <string name="update_install_permission_needed">Lütfen KeepNotes için bilinmeyen uygulama kurulum iznini açıp tekrar deneyin.</string>
+
+    <!-- Fotoğraf boyutlandırma, başlıksız not & dışa aktarma yerelleştirmesi (v2.7.3) -->
+    <string name="untitled_note">Başlıksız not</string>
+    <string name="image_note_fallback">Görsel not</string>
+    <string name="image_resize_title">Fotoğraf Boyutu ve Hizalama</string>
+    <string name="image_resize_hint">Boyutlandırmak için fotoğrafa dokunun</string>
+    <string name="image_size_label">Genişlik: %%%1$d</string>
+    <string name="image_align_left">Sol</string>
+    <string name="image_align_center">Orta</string>
+    <string name="image_align_right">Sağ</string>
+    <string name="image_delete">Fotoğrafı Kaldır</string>
+    <string name="export_audio_section">Ses Kayıtları</string>
+    <string name="export_date_label">Tarih: %1$s</string>
+    <string name="export_created_by">KeepNotes ile oluşturuldu</string>
+    <string name="share_chooser_title">Paylaş</string>
+    <string name="share_no_app">Paylaşım uygulaması bulunamadı.</string>
 </resources>

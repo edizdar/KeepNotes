@@ -1,7 +1,6 @@
 package com.example.keepnotes.ui.main
 
 import android.graphics.Color
-import android.text.Html
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -12,6 +11,7 @@ import com.example.keepnotes.R
 import com.example.keepnotes.databinding.ItemNoteBinding
 import com.example.keepnotes.model.Note
 import com.example.keepnotes.utils.NoteColors
+import com.example.keepnotes.utils.NoteTitleHelper
 import com.example.keepnotes.utils.ThemeManager
 
 class NoteAdapter(
@@ -39,13 +39,7 @@ class NoteAdapter(
             val isDark = ThemeManager.isDarkTheme(context)
             val isSelected = selectedIds.contains(note.id)
 
-            val displayTitle = when {
-                note.title.isNotBlank() -> note.title
-                note.isChecklist -> note.checklistItems.firstOrNull { it.text.isNotBlank() }?.text
-                    ?: context.getString(R.string.checklist_mode)
-                note.audioRecords.isNotEmpty() -> context.getString(R.string.voice_note_count, note.audioRecords.size)
-                else -> ""
-            }
+            val displayTitle = NoteTitleHelper.resolveDisplayTitle(context, note)
             binding.tvTitle.text = displayTitle
             binding.tvTitle.setTextColor(NoteColors.resolveTextColor(isDark))
             binding.tvTitle.visibility = if (displayTitle.isNotEmpty()) View.VISIBLE else View.GONE
@@ -56,7 +50,7 @@ class NoteAdapter(
                         (if (it.isChecked) "✓ " else "○ ") + it.text
                     }.trim()
                 } else {
-                    Html.fromHtml(note.content, Html.FROM_HTML_MODE_LEGACY).toString().trim()
+                    NoteTitleHelper.plainTextFromHtml(note.content)
                 }
                 binding.tvContent.text = preview
                 binding.tvContent.maxLines = 2

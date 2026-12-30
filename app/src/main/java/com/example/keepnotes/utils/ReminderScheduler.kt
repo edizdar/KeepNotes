@@ -40,7 +40,8 @@ object ReminderScheduler {
         scheduleRaw(
             context = context,
             noteId = note.id,
-            title = note.title.ifBlank { context.getString(R.string.reminder_default_title) },
+            title = NoteTitleHelper.resolveDisplayTitle(context, note)
+                .ifBlank { context.getString(R.string.reminder_default_title) },
             triggerAt = note.reminderAt,
             repeat = note.reminderRepeat
         )

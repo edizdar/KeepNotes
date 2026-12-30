@@ -268,4 +268,20 @@
     <string name="biometric_subtitle">Verify your identity</string>
     <string name="biometric_use_pin">Use PIN</string>
     <string name="update_install_permission_needed">Please allow installing unknown apps for KeepNotes, then try again.</string>
+
+    <!-- Image resize, untitled note fallback & export localization (v2.7.3) -->
+    <string name="untitled_note">Untitled note</string>
+    <string name="image_note_fallback">Image note</string>
+    <string name="image_resize_title">Image Size &amp; Alignment</string>
+    <string name="image_resize_hint">Tap any image to resize or align</string>
+    <string name="image_size_label">Width: %1$d%%</string>
+    <string name="image_align_left">Left</string>
+    <string name="image_align_center">Center</string>
+    <string name="image_align_right">Right</string>
+    <string name="image_delete">Remove Image</string>
+    <string name="export_audio_section">Voice Recordings</string>
+    <string name="export_date_label">Date: %1$s</string>
+    <string name="export_created_by">Created with KeepNotes</string>
+    <string name="share_chooser_title">Share</string>
+    <string name="share_no_app">No sharing app found.</string>
 </resources>
