@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/main_bg">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@color/toolbar_bg"
+        android:elevation="2dp"
+        android:paddingStart="4dp"
+        android:paddingEnd="8dp">
+
+        <ImageButton
+            android:id="@+id/btnBack"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:src="@drawable/ic_arrow_back"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/back"
+            app:tint="@color/icon_color" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/draw_title"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="@color/text_primary" />
+
+        <ImageButton
+            android:id="@+id/btnUndo"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:src="@drawable/ic_undo"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/undo"
+            app:tint="@color/icon_color" />
+
+        <ImageButton
+            android:id="@+id/btnClear"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:src="@drawable/ic_delete"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/clear_all"
+            app:tint="@color/icon_color" />
+
+        <Button
+            android:id="@+id/btnSave"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/save"
+            android:layout_marginStart="4dp" />
+    </LinearLayout>
+
+    <com.example.keepnotes.ui.drawing.DrawingView
+        android:id="@+id/drawingView"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:background="@color/toolbar_bg"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp">
+
+            <ImageView
+                android:id="@+id/btnDrawBlack"
+                style="@style/ColorDot"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/dot_black"
+                android:contentDescription="@null" />
+            <ImageView
+                android:id="@+id/btnDrawRed"
+                style="@style/ColorDot"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/dot_red"
+                android:contentDescription="@null" />
+            <ImageView
+                android:id="@+id/btnDrawBlue"
+                style="@style/ColorDot"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/dot_blue"
+                android:contentDescription="@null" />
+            <ImageView
+                android:id="@+id/btnDrawGreen"
+                style="@style/ColorDot"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/dot_green"
+                android:contentDescription="@null" />
+            <ImageView
+                android:id="@+id/btnDrawOrange"
+                style="@style/ColorDot"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/dot_orange"
+                android:contentDescription="@null" />
+            <Button
+                android:id="@+id/btnEraser"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/draw_eraser"
+                android:layout_marginStart="4dp" />
+
+            <View style="@style/DividerV" />
+
+            <Button
+                android:id="@+id/btnSizeSmall"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/draw_size_s"
+                android:minWidth="44dp" />
+            <Button
+                android:id="@+id/btnSizeMedium"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/draw_size_m"
+                android:minWidth="44dp" />
+            <Button
+                android:id="@+id/btnSizeLarge"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/draw_size_l"
+                android:minWidth="44dp" />
+        </LinearLayout>
+    </HorizontalScrollView>
+</LinearLayout>

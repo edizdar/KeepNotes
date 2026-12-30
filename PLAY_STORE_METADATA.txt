@@ -1,0 +1,42 @@
+--- GOOGLE PLAY STORE YAYIN METİNLERİ ---
+
+[Uygulama Adı - Öneri]
+KeepNotes: Güvenli Notlar & Liste
+
+[Kısa Açıklama (Maks. 80 Karakter)]
+Güvenli, şifreli not alma, ses kaydetme ve yapılacaklar listesi uygulaması.
+
+[Tam Açıklama (Maks. 4000 Karakter)]
+Gündelik hayatınızı düzene sokmak, fikirlerinizi hızla not almak ve özel bilgilerinizi güvenle saklamak artık çok daha kolay! KeepNotes, Google Keep esintili modern arayüzü ile notlarınızı, alışveriş listelerinizi ve ses kayıtlarınızı düzenlemenizi sağlayan gelişmiş bir not alma uygulamasıdır.
+
+İçerisinde bulunan Zengin Metin Editörü sayesinde notlarınızı istediğiniz gibi biçimlendirebilir (kalın, italik, renkli yazılar) ve tek bir dokunuşla yapılacaklar (check-list) listesine dönüştürebilirsiniz.
+
+Uygulamanın en önemli özelliği ise verilerinizin güvenliğidir! Tüm notlarınız ve ses kayıtlarınız doğrudan kendi Google Drive hesabınıza yedeklenir. Telefonunuz kaybolsa bile Google hesabınızla giriş yaparak verilerinize anında ulaşabilirsiniz. Ayrıca uygulamaya giriş şifresi (PIN) koyabilir, kimsenin görmesini istemediğiniz notları özel şifreli alana kilitleyebilirsiniz.
+
+🌟 ÖNE ÇIKAN ÖZELLİKLER:
+• Zengin Metin Editörü (Renkli ve biçimlendirilmiş yazılar)
+• Etkileşimli Yapılacaklar (Checklist) Listesi
+• Ses Kaydı (Voice Notes) Alma ve İleri/Geri Sararak Dinleme
+• Notları İstenilen Renklerde (12 Farklı Renk) Gruplandırma
+• Özel Notlar İçin Şifreli (PIN) Kilit Ekranı
+• Global Etiket (Kategori) Sistemi ile Kolay Filtreleme
+• Silinen Notları Çöp Kutusundan Geri Getirme Özelliği
+
+🔒 GÜVENLİK VE GİZLİLİK:
+Notlarınız geliştirici sunucularında barındırılmaz; çevrimdışı olarak cihazınızda ve isteğe bağlı olarak kendi Google Drive hesabınızda saklanır. Uygulama ücretsiz sunum için Google AdMob reklamları (Banner ve Geçiş) içerir; AdMob reklam sunumu için reklam kimliği ve temel cihaz bilgilerini işleyebilir.
+
+Hemen KeepNotes'u indirin ve fikirlerinizi güvenle not almaya başlayın!
+
+[Anahtar Kelimeler (Etiketler)]
+not defteri, güvenli notlar, yapılacaklar listesi, sesli not, checklist, gizli not, şifreli not defteri, günlük, not alma programı, google drive yedekleme, zengin metin
+
+--- ADMOB REKLAM BİLGİLENDİRMESİ ---
+
+Uygulamada Google AdMob entegrasyonu (`play-services-ads:23.3.0`) aktiftir:
+- Anasayfanın en altına bir adet Banner Reklam (AdView) yerleştirilmiştir.
+- Her 3 gerçek not kaydetmede bir Geçiş (Interstitial) Reklam gösterilir.
+- `debug` derlemelerinde Google'ın resmi Test Reklam Birimi ID'leri kullanılır:
+  - Banner: `ca-app-pub-3940256099942544/6300978111`
+  - Interstitial: `ca-app-pub-3940256099942544/1033173712`
+- `release` derlemelerinde `app/build.gradle` içindeki üretim AdMob Reklam Birimi ID'leri ve `AndroidManifest.xml` içindeki üretim Uygulama ID'si kullanılır.
+- Play Store Veri Güvenliği (Data Safety) formunda AdMob reklam kimliği ve cihaz bilgisi paylaşımını beyan etmeyi unutmayın.

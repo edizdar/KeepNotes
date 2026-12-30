@@ -1,0 +1,443 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <!-- Top toolbar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@android:color/transparent"
+        android:paddingStart="4dp"
+        android:paddingEnd="8dp">
+
+        <ImageButton
+            android:id="@+id/btnBack"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:src="@drawable/ic_arrow_back"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/back"
+            app:tint="@color/icon_color" />
+
+        <HorizontalScrollView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:scrollbars="none"
+            android:fillViewport="false">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:orientation="horizontal"
+                android:gravity="end|center_vertical">
+
+                <ImageButton
+                    android:id="@+id/btnReminder"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:src="@drawable/ic_alarm"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    app:tint="@color/icon_color"
+                    android:contentDescription="@string/reminder_set"
+                    android:layout_marginEnd="2dp" />
+
+                <ImageButton
+                    android:id="@+id/btnInsertImage"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:src="@drawable/ic_image"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    app:tint="@color/icon_color"
+                    android:contentDescription="@string/insert_image"
+                    android:layout_marginEnd="2dp" />
+
+                <ImageButton
+                    android:id="@+id/btnDraw"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:src="@drawable/ic_brush"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    app:tint="@color/icon_color"
+                    android:contentDescription="@string/draw_title"
+                    android:layout_marginEnd="2dp" />
+
+                <ImageButton
+                    android:id="@+id/btnDictate"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:src="@drawable/ic_dictate"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    app:tint="@color/icon_color"
+                    android:contentDescription="@string/dictate_title"
+                    android:layout_marginEnd="2dp" />
+
+                <!-- Checklist toggle button -->
+                <ImageButton
+                    android:id="@+id/btnChecklistToggle"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:src="@drawable/ic_check_box"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    app:tint="@color/icon_color"
+                    android:contentDescription="@string/checklist_mode"
+                    android:layout_marginEnd="2dp" />
+
+                <!-- Record Audio button -->
+                <ImageButton
+                    android:id="@+id/btnRecordAudio"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:src="@drawable/ic_mic"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    app:tint="@color/icon_color"
+                    android:contentDescription="@string/voice_note"
+                    android:layout_marginEnd="2dp" />
+
+                <!-- Color pill -->
+                <ImageButton
+                    android:id="@+id/btnColorPicker"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:src="@drawable/ic_palette"
+                    android:background="@drawable/bg_color_btn"
+                    android:contentDescription="@string/pick_color"
+                    android:layout_marginEnd="2dp" />
+
+                <ImageButton
+                    android:id="@+id/btnMore"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:src="@drawable/ic_more_vert"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/more_options"
+                    app:tint="@color/icon_color" />
+            </LinearLayout>
+        </HorizontalScrollView>
+    </LinearLayout>
+
+    <!-- Title -->
+    <EditText
+        android:id="@+id/etTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@android:color/transparent"
+        android:hint="@string/title_hint"
+        android:textColorHint="@color/text_hint"
+        android:textColor="@color/text_primary"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:fontFamily="sans-serif-medium"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp"
+        android:inputType="textCapSentences|textMultiLine"
+        android:maxLines="3" />
+
+    <!-- Divider -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/divider_color"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp" />
+
+    <!-- In-note search bar -->
+    <LinearLayout
+        android:id="@+id/findBar"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="12dp"
+        android:paddingEnd="8dp"
+        android:background="@color/toolbar_bg"
+        android:visibility="gone">
+
+        <EditText
+            android:id="@+id/etFindQuery"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:hint="@string/find_in_note_hint"
+            android:textSize="14sp"
+            android:textColor="@color/text_primary"
+            android:textColorHint="@color/text_hint"
+            android:background="@android:color/transparent"
+            android:inputType="text"
+            android:singleLine="true"
+            android:importantForAutofill="no" />
+
+        <ImageButton
+            android:id="@+id/btnFindNext"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:src="@drawable/ic_search"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            app:tint="@color/icon_color"
+            android:contentDescription="@string/find_next" />
+
+        <ImageButton
+            android:id="@+id/btnFindClose"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:src="@drawable/ic_close"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            app:tint="@color/icon_color"
+            android:contentDescription="@string/close" />
+    </LinearLayout>
+
+    <!-- Active reminder chip -->
+    <TextView
+        android:id="@+id/tvReminderChip"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="6dp"
+        android:layout_marginBottom="4dp"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp"
+        android:background="@drawable/bg_label_chip"
+        android:textSize="12sp"
+        android:textColor="@color/text_primary"
+        android:visibility="gone" />
+
+    <!-- Rich text editor -->
+    <jp.wasabeef.richeditor.RichEditor
+        android:id="@+id/editor"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@android:color/transparent"
+        android:scrollbars="vertical" />
+
+    <!-- Checklist RecyclerView -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvChecklist"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:visibility="gone"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp" />
+
+    <!-- Audio Records RecyclerView -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvAudioRecords"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:maxHeight="160dp"
+        android:visibility="gone"
+        android:layout_marginBottom="4dp"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp" />
+
+    <!-- Formatting Toolbar (scrollable) -->
+    <LinearLayout
+        android:id="@+id/layoutFormatting"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@color/toolbar_bg"
+        android:elevation="4dp">
+
+        <!-- Divider -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/divider_color" />
+
+        <!-- Row 1: Undo/Redo, Style, Lists -->
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:scrollbars="none"
+            android:fillViewport="false">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp">
+
+                <ImageButton android:id="@+id/btnUndo"
+                    style="@style/FormatButton"
+                    android:src="@drawable/ic_undo"
+                    android:contentDescription="@string/undo" />
+
+                <ImageButton android:id="@+id/btnRedo"
+                    style="@style/FormatButton"
+                    android:src="@drawable/ic_redo"
+                    android:contentDescription="@string/redo" />
+
+                <View style="@style/DividerV" />
+
+                <ImageButton android:id="@+id/btnBold"
+                    style="@style/FormatButton"
+                    android:src="@drawable/ic_format_bold"
+                    android:contentDescription="@string/bold" />
+
+                <ImageButton android:id="@+id/btnItalic"
+                    style="@style/FormatButton"
+                    android:src="@drawable/ic_format_italic"
+                    android:contentDescription="@string/italic" />
+
+                <ImageButton android:id="@+id/btnUnderline"
+                    style="@style/FormatButton"
+                    android:src="@drawable/ic_format_underlined"
+                    android:contentDescription="@string/underline" />
+
+                <ImageButton android:id="@+id/btnStrike"
+                    style="@style/FormatButton"
+                    android:src="@drawable/ic_strikethrough"
+                    android:contentDescription="@string/strikethrough" />
+
+                <View style="@style/DividerV" />
+
+                <!-- Font sizes -->
+                <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnFontSmall"
+                    style="@style/FontSizeButton"
+                    android:text="A"
+                    android:textSize="11sp" />
+
+                <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnFontMedium"
+                    style="@style/FontSizeButton"
+                    android:text="A"
+                    android:textSize="14sp" />
+
+                <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnFontLarge"
+                    style="@style/FontSizeButton"
+                    android:text="A"
+                    android:textSize="18sp" />
+
+                <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnFontXLarge"
+                    style="@style/FontSizeButton"
+                    android:text="A"
+                    android:textSize="22sp" />
+
+                <View style="@style/DividerV" />
+
+                <ImageButton android:id="@+id/btnBulletList"
+                    style="@style/FormatButton"
+                    android:src="@drawable/ic_list_bulleted"
+                    android:contentDescription="@string/bullet_list" />
+
+                <ImageButton android:id="@+id/btnNumberList"
+                    style="@style/FormatButton"
+                    android:src="@drawable/ic_list_numbered"
+                    android:contentDescription="@string/number_list" />
+
+                <ImageButton android:id="@+id/btnIndent"
+                    style="@style/FormatButton"
+                    android:src="@drawable/ic_indent"
+                    android:contentDescription="@string/indent" />
+
+                <ImageButton android:id="@+id/btnOutdent"
+                    style="@style/FormatButton"
+                    android:src="@drawable/ic_outdent"
+                    android:contentDescription="@string/outdent" />
+
+                <View style="@style/DividerV" />
+
+                <ImageButton android:id="@+id/btnAlignLeft"
+                    style="@style/FormatButton"
+                    android:src="@drawable/ic_align_left"
+                    android:contentDescription="@string/align_left" />
+
+                <ImageButton android:id="@+id/btnAlignCenter"
+                    style="@style/FormatButton"
+                    android:src="@drawable/ic_align_center"
+                    android:contentDescription="@string/align_center" />
+
+                <ImageButton android:id="@+id/btnAlignRight"
+                    style="@style/FormatButton"
+                    android:src="@drawable/ic_align_right"
+                    android:contentDescription="@string/align_right" />
+
+
+            </LinearLayout>
+        </HorizontalScrollView>
+
+        <!-- Row 2: Font family + Colors -->
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp">
+
+                <!-- Font families -->
+                <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnFontSans"
+                    style="@style/FontFamilyButton"
+                    android:text="Sans" />
+
+                <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnFontSerif"
+                    style="@style/FontFamilyButton"
+                    android:text="Serif"
+                    android:fontFamily="serif" />
+
+                <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnFontMono"
+                    style="@style/FontFamilyButton"
+                    android:text="Mono"
+                    android:fontFamily="monospace" />
+
+                <View style="@style/DividerV" />
+
+                <!-- Text colors -->
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="A"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:layout_marginEnd="2dp"
+                    android:textColor="@color/text_secondary" />
+
+                <ImageView android:id="@+id/btnColorRed" style="@style/ColorDot"
+                    android:background="@drawable/dot_red" android:clickable="true" android:focusable="true"/>
+                <ImageView android:id="@+id/btnColorBlue" style="@style/ColorDot"
+                    android:background="@drawable/dot_blue" android:clickable="true" android:focusable="true"/>
+                <ImageView android:id="@+id/btnColorGreen" style="@style/ColorDot"
+                    android:background="@drawable/dot_green" android:clickable="true" android:focusable="true"/>
+                <ImageView android:id="@+id/btnColorOrange" style="@style/ColorDot"
+                    android:background="@drawable/dot_orange" android:clickable="true" android:focusable="true"/>
+                <ImageView android:id="@+id/btnColorBlack" style="@style/ColorDot"
+                    android:background="@drawable/dot_black" android:clickable="true" android:focusable="true"/>
+
+                <View style="@style/DividerV" />
+
+                <!-- Highlights -->
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="@string/hl"
+                    android:textSize="13sp"
+                    android:textColor="@color/text_secondary"
+                    android:layout_marginEnd="2dp" />
+
+                <ImageView android:id="@+id/btnHighlightYellow" style="@style/ColorDot"
+                    android:background="@drawable/dot_yellow" android:clickable="true" android:focusable="true"/>
+                <ImageView android:id="@+id/btnHighlightGreen" style="@style/ColorDot"
+                    android:background="@drawable/dot_highlight_green" android:clickable="true" android:focusable="true"/>
+                <ImageView android:id="@+id/btnHighlightNone" style="@style/ColorDot"
+                    android:background="@drawable/dot_none" android:clickable="true" android:focusable="true"/>
+
+            </LinearLayout>
+        </HorizontalScrollView>
+
+    </LinearLayout>
+
+</LinearLayout>

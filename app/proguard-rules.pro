@@ -1,0 +1,6 @@
+-keep class com.google.api.** { *; }
+-keep class com.google.android.gms.** { *; }
+-keep class com.example.keepnotes.model.** { *; }
+-dontwarn com.google.api.client.**
+-dontwarn org.apache.http.**
+-dontwarn com.google.gson.**

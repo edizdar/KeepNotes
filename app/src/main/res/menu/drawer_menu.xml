@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <group android:id="@+id/group_sections" android:checkableBehavior="single">
+        <item android:id="@+id/nav_notes"
+            android:icon="@drawable/ic_note_logo"
+            android:title="@string/nav_notes_title" />
+        <item android:id="@+id/nav_archive"
+            android:icon="@drawable/ic_archive"
+            android:title="@string/nav_archive_title" />
+        <item android:id="@+id/nav_trash"
+            android:icon="@drawable/ic_delete"
+            android:title="@string/nav_trash_title" />
+        <item android:id="@+id/nav_locked"
+            android:icon="@drawable/ic_lock"
+            android:title="@string/nav_locked_title" />
+    </group>
+    <group android:id="@+id/group_settings">
+        <item android:id="@+id/nav_theme"
+            android:icon="@drawable/ic_palette"
+            android:title="@string/nav_theme" />
+        <item android:id="@+id/nav_language"
+            android:icon="@drawable/ic_language"
+            android:title="@string/nav_language" />
+        <item android:id="@+id/nav_app_lock"
+            android:icon="@drawable/ic_lock"
+            android:title="@string/nav_app_lock" />
+        <item android:id="@+id/nav_backup_restore"
+            android:icon="@drawable/ic_backup"
+            android:title="@string/nav_backup_restore" />
+    </group>
+    <group android:id="@+id/group_info">
+        <item android:id="@+id/nav_help"
+            android:icon="@drawable/ic_help"
+            android:title="@string/nav_help" />
+        <item android:id="@+id/nav_my_apps"
+            android:icon="@drawable/ic_store"
+            android:title="@string/nav_my_apps" />
+        <item android:id="@+id/nav_update"
+            android:icon="@drawable/ic_update"
+            android:title="@string/nav_update" />
+        <item android:id="@+id/nav_about"
+            android:icon="@drawable/ic_info"
+            android:title="@string/nav_about_title" />
+        <item android:id="@+id/nav_signout"
+            android:icon="@drawable/ic_account"
+            android:title="@string/nav_signout" />
+    </group>
+</menu>
